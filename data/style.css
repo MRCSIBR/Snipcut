@@ -1,0 +1,176 @@
+.app-surface {
+    background-color: var(--window-bg-color, #181b20);
+    color: var(--window-fg-color, #f1f5f9);
+}
+.video-pane {
+    background-color: color-mix(in srgb, var(--window-bg-color, #181b20) 80%, #000000);
+}
+.video-canvas {
+    border: none;
+    background-color: transparent;
+    border-radius: 10px;
+}
+.video-picture {
+    border-radius: 10px;
+}
+.preview-badge {
+    background-color: rgba(16, 20, 27, 0.78);
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+.preview-dot {
+    color: var(--accent-color, #62a0ea);
+    font-size: 9px;
+}
+.preview-text {
+    color: #e2e8f0;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.sidebar-pane {
+    background-color: var(--window-bg-color, #1e2229);
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+.timeline-pane {
+    background-color: var(--window-bg-color, #1e2229);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.section-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+.count-badge {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--window-fg-color, #e2e8f0);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.time-accent {
+    color: var(--accent-color, #62a0ea);
+    font-weight: 700;
+}
+.transport-main {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: var(--window-fg-color, #f8fafc);
+    border: none;
+    min-width: 38px;
+    min-height: 38px;
+}
+.transport-main:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.loop-toggle:checked {
+    background-color: color-mix(in srgb, var(--accent-bg-color, #3584e4) 24%, transparent);
+    color: var(--accent-color, #62a0ea);
+}
+scrolledwindow.segments-scroll,
+scrolledwindow.segments-scroll > viewport,
+listbox.segments-listbox {
+    background-color: transparent;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+listbox.segments-listbox row {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    padding: 9px 11px;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+listbox.segments-listbox row:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+listbox.segments-listbox row:selected {
+    background-color: color-mix(in srgb, var(--accent-bg-color, #3584e4) 16%, transparent);
+    border: 1.5px solid var(--accent-color, #62a0ea);
+    color: var(--window-fg-color, #f8fafc);
+}
+.seg-index-badge {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(241, 245, 249, 0.80);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 11px;
+    font-weight: 700;
+}
+listbox.segments-listbox row:selected .seg-index-badge {
+    background-color: color-mix(in srgb, var(--accent-bg-color, #3584e4) 30%, transparent);
+    color: var(--accent-color, #62a0ea);
+}
+.add-seg-btn {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+}
+.add-seg-btn:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+.split-btn {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: none;
+    border-radius: 8px;
+    padding: 5px 12px;
+}
+.split-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.time-input-box {
+    background-color: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    padding: 2px 8px;
+}
+.time-input-box:focus-within {
+    border-color: var(--accent-color, #62a0ea);
+}
+.bracket-glyph {
+    color: var(--accent-color, #62a0ea);
+    font-weight: 700;
+    font-size: 13px;
+}
+entry.time-entry {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    min-height: 28px;
+    padding: 0 2px;
+    font-size: 12px;
+}
+scale.zoom-slider trough {
+    min-height: 4px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+scale.zoom-slider highlight {
+    border-radius: 2px;
+    background-color: var(--accent-color, #62a0ea);
+}
+scale.zoom-slider slider {
+    min-width: 12px;
+    min-height: 12px;
+    border-radius: 999px;
+    background-color: #f8fafc;
+    border: none;
+}
+.swatch-keep {
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 2px;
+    background-color: var(--accent-color, #62a0ea);
+}
+.swatch-omit {
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.25);
+}
+.footer-bar {
+    padding-top: 6px;
+}

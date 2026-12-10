@@ -1,0 +1,511 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $SnipcutWindow : Adw.ApplicationWindow {
+  title: "Snipcut";
+  default-width: 1180;
+  default-height: 760;
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [start]
+      Button open_btn {
+        tooltip-text: "Abrir video (Ctrl+O)";
+        clicked => $on_open_clicked();
+
+        child: Adw.ButtonContent {
+          icon-name: "folder-open-symbolic";
+          label: "Abrir";
+        };
+      }
+
+      title-widget: Adw.WindowTitle window_title {
+        title: "Snipcut";
+        subtitle: "Abre un video para comenzar";
+      };
+
+      [end]
+      Button export_btn {
+        sensitive: false;
+        tooltip-text: "Exportar segmentos seleccionados (Ctrl+E)";
+        styles ["suggested-action"]
+        clicked => $on_export_clicked();
+
+        child: Adw.ButtonContent {
+          icon-name: "document-save-symbolic";
+          label: "Exportar";
+        };
+      }
+    }
+
+    content: Box {
+      orientation: vertical;
+      hexpand: true;
+      vexpand: true;
+      styles ["app-surface"]
+
+      Box {
+        orientation: horizontal;
+        hexpand: true;
+        vexpand: true;
+
+        // Columna izquierda: Lienzo de video + transporte
+        Box {
+          orientation: vertical;
+          hexpand: true;
+          vexpand: true;
+          spacing: 12;
+          styles ["video-pane"]
+
+          Overlay {
+            hexpand: true;
+            vexpand: true;
+            margin-top: 16;
+            margin-start: 20;
+            margin-end: 20;
+            overflow: hidden;
+            styles ["video-canvas"]
+
+            child: Gtk.Picture video_picture {
+              hexpand: true;
+              vexpand: true;
+              content-fit: contain;
+              styles ["video-picture"]
+            };
+
+            [overlay]
+            Box preview_badge {
+              orientation: horizontal;
+              spacing: 6;
+              halign: start;
+              valign: start;
+              margin-top: 12;
+              margin-start: 12;
+              visible: false;
+              styles ["preview-badge"]
+
+              Label {
+                label: "●";
+                styles ["preview-dot"]
+              }
+
+              Label {
+                label: "VISTA PREVIA";
+                styles ["preview-text"]
+              }
+            }
+          }
+
+          CenterBox {
+            margin-bottom: 14;
+            margin-start: 20;
+            margin-end: 20;
+
+            [start]
+            Box {
+              orientation: horizontal;
+              spacing: 5;
+              valign: center;
+
+              Label current_time_label {
+                label: "00:00.000";
+                styles ["time-accent", "numeric"]
+              }
+
+              Label {
+                label: "/";
+                styles ["dim-label"]
+              }
+
+              Label total_time_label {
+                label: "00:00.000";
+                styles ["dim-label", "numeric"]
+              }
+            }
+
+            [center]
+            Box {
+              orientation: horizontal;
+              spacing: 8;
+              valign: center;
+
+              Button prev_seg_btn {
+                icon-name: "media-skip-backward-symbolic";
+                sensitive: false;
+                tooltip-text: "Ir al inicio del segmento / anterior";
+                styles ["flat", "circular"]
+                clicked => $on_prev_seg_clicked();
+              }
+
+              Button play_btn {
+                icon-name: "media-playback-start-symbolic";
+                sensitive: false;
+                tooltip-text: "Reproducir / Pausar (Espacio)";
+                styles ["circular", "transport-main"]
+                clicked => $on_play_clicked();
+              }
+
+              Button next_seg_btn {
+                icon-name: "media-skip-forward-symbolic";
+                sensitive: false;
+                tooltip-text: "Ir al fin del segmento / siguiente";
+                styles ["flat", "circular"]
+                clicked => $on_next_seg_clicked();
+              }
+            }
+
+            [end]
+            Box {
+              orientation: horizontal;
+              spacing: 4;
+              valign: center;
+
+              ToggleButton loop_btn {
+                icon-name: "media-playlist-repeat-symbolic";
+                active: true;
+                sensitive: false;
+                tooltip-text: "Reproducir segmento activo en bucle (L)";
+                styles ["flat", "circular", "loop-toggle"]
+                toggled => $on_loop_toggled();
+              }
+
+              Button mute_btn {
+                icon-name: "audio-volume-high-symbolic";
+                sensitive: false;
+                tooltip-text: "Silenciar / Activar sonido (M)";
+                styles ["flat", "circular"]
+                clicked => $on_mute_clicked();
+              }
+
+              Button fullscreen_btn {
+                icon-name: "view-fullscreen-symbolic";
+                tooltip-text: "Pantalla completa (F)";
+                styles ["flat", "circular"]
+                clicked => $on_fullscreen_clicked();
+              }
+            }
+          }
+        }
+
+        // Columna derecha: Panel Segmentos sin separadores duros
+        Box {
+          orientation: vertical;
+          width-request: 316;
+          spacing: 10;
+          styles ["sidebar-pane"]
+
+          Box {
+            orientation: vertical;
+            vexpand: true;
+            spacing: 10;
+            margin-top: 16;
+            margin-bottom: 16;
+            margin-start: 16;
+            margin-end: 16;
+
+            Box {
+              orientation: horizontal;
+              spacing: 8;
+
+              Label {
+                label: "Segmentos";
+                halign: start;
+                hexpand: true;
+                styles ["section-title"]
+              }
+
+              Label segment_count_badge {
+                label: "0";
+                valign: center;
+                styles ["count-badge", "numeric"]
+              }
+            }
+
+            Label {
+              label: "Solo se exportan los tramos de esta lista.";
+              halign: start;
+              wrap: true;
+              styles ["dim-label", "caption"]
+            }
+
+            ScrolledWindow {
+              vexpand: true;
+              hscrollbar-policy: never;
+              min-content-height: 120;
+              styles ["segments-scroll"]
+
+              child: ListBox segments_list {
+                selection-mode: single;
+                styles ["segments-listbox"]
+                row-selected => $on_segment_row_selected();
+              };
+            }
+
+            Button add_segment_btn {
+              sensitive: false;
+              tooltip-text: "Añadir un nuevo tramo de exportación";
+              styles ["add-seg-btn"]
+              clicked => $on_add_segment_clicked();
+
+              child: Adw.ButtonContent {
+                icon-name: "list-add-symbolic";
+                label: "Añadir segmento";
+              };
+            }
+
+            Box {
+              orientation: horizontal;
+              spacing: 6;
+              margin-top: 10;
+
+              Label {
+                label: "Ajustar segmento";
+                halign: start;
+                styles ["heading"]
+              }
+
+              Label active_seg_label {
+                label: "--";
+                halign: start;
+                styles ["time-accent", "numeric"]
+              }
+            }
+
+            Box {
+              orientation: horizontal;
+              spacing: 10;
+              homogeneous: true;
+
+              Box {
+                orientation: vertical;
+                spacing: 4;
+
+                Label {
+                  label: "Inicio";
+                  halign: start;
+                  styles ["dim-label", "caption"]
+                }
+
+                Box {
+                  orientation: horizontal;
+                  spacing: 4;
+                  valign: center;
+                  styles ["time-input-box"]
+
+                  Label {
+                    label: "[";
+                    styles ["bracket-glyph"]
+                  }
+
+                  Entry start_entry {
+                    text: "00:00.000";
+                    hexpand: true;
+                    sensitive: false;
+                    placeholder-text: "MM:SS.mmm";
+                    styles ["numeric", "time-entry"]
+                    activate => $on_start_entry_activate();
+                  }
+                }
+              }
+
+              Box {
+                orientation: vertical;
+                spacing: 4;
+
+                Label {
+                  label: "Fin";
+                  halign: start;
+                  styles ["dim-label", "caption"]
+                }
+
+                Box {
+                  orientation: horizontal;
+                  spacing: 4;
+                  valign: center;
+                  styles ["time-input-box"]
+
+                  Label {
+                    label: "]";
+                    styles ["bracket-glyph"]
+                  }
+
+                  Entry end_entry {
+                    text: "00:00.000";
+                    hexpand: true;
+                    sensitive: false;
+                    placeholder-text: "MM:SS.mmm";
+                    styles ["numeric", "time-entry"]
+                    activate => $on_end_entry_activate();
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Dock inferior: Línea de tiempo + Zoom + Pie técnico
+      Box {
+        orientation: vertical;
+        styles ["timeline-pane"]
+
+        Box {
+          orientation: vertical;
+          spacing: 6;
+          margin-top: 12;
+          margin-bottom: 12;
+          margin-start: 18;
+          margin-end: 18;
+
+          Box {
+            orientation: horizontal;
+            spacing: 12;
+
+            Label {
+              label: "Línea de tiempo";
+              valign: center;
+              styles ["heading"]
+            }
+
+            Button split_btn {
+              sensitive: false;
+              tooltip-text: "Dividir el segmento en la posición actual (S)";
+              styles ["split-btn"]
+              clicked => $on_split_clicked();
+
+              child: Adw.ButtonContent {
+                icon-name: "edit-cut-symbolic";
+                label: "Dividir aquí";
+              };
+            }
+
+            Box {
+              hexpand: true;
+            }
+
+            Label {
+              label: "Zoom";
+              valign: center;
+              styles ["dim-label", "caption"]
+            }
+
+            Button zoom_out_btn {
+              icon-name: "list-remove-symbolic";
+              sensitive: false;
+              tooltip-text: "Alejar línea de tiempo";
+              styles ["flat", "circular"]
+              clicked => $on_zoom_out_clicked();
+            }
+
+            Scale zoom_scale {
+              orientation: horizontal;
+              width-request: 110;
+              sensitive: false;
+              styles ["zoom-slider"]
+              adjustment: Adjustment zoom_adj {
+                lower: 1.0;
+                upper: 8.0;
+                value: 1.0;
+                step-increment: 0.25;
+                page-increment: 1.0;
+              };
+              value-changed => $on_zoom_changed();
+            }
+
+            Button zoom_in_btn {
+              icon-name: "list-add-symbolic";
+              sensitive: false;
+              tooltip-text: "Acercar línea de tiempo";
+              styles ["flat", "circular"]
+              clicked => $on_zoom_in_clicked();
+            }
+          }
+
+          ScrolledWindow timeline_scroll {
+            hexpand: true;
+            hscrollbar-policy: automatic;
+            vscrollbar-policy: never;
+
+            child: $SnipcutTimeline timeline {
+              hexpand: true;
+            };
+          }
+
+          Box {
+            orientation: horizontal;
+            spacing: 14;
+
+            Label {
+              label: "Arrastra los tiradores para ajustar el corte · I/O marcan inicio/fin · S divide.";
+              halign: start;
+              hexpand: true;
+              styles ["dim-label", "caption"]
+            }
+
+            Box {
+              orientation: horizontal;
+              spacing: 6;
+              valign: center;
+
+              Box {
+                valign: center;
+                styles ["swatch-keep"]
+              }
+
+              Label {
+                label: "Conservar";
+                styles ["dim-label", "caption"]
+              }
+            }
+
+            Box {
+              orientation: horizontal;
+              spacing: 6;
+              valign: center;
+
+              Box {
+                valign: center;
+                styles ["swatch-omit"]
+              }
+
+              Label {
+                label: "Omitir";
+                styles ["dim-label", "caption"]
+              }
+            }
+          }
+
+          Box {
+            orientation: horizontal;
+            spacing: 8;
+            styles ["footer-bar"]
+
+            Image {
+              icon-name: "video-x-generic-symbolic";
+              pixel-size: 14;
+              styles ["dim-label"]
+            }
+
+            Label metadata_label {
+              label: "Sin video cargado";
+              halign: start;
+              hexpand: true;
+              styles ["dim-label", "caption", "numeric"]
+            }
+
+            Label {
+              label: "Duración de salida";
+              styles ["dim-label", "caption"]
+            }
+
+            Label output_duration_label {
+              label: "00:00.000";
+              styles ["time-accent", "caption", "numeric"]
+            }
+          }
+        }
+      }
+    };
+  }
+}

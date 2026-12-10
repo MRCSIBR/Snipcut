@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Snipcut
+Comment=Recorte instantáneo de video con GStreamer y FFmpeg
+Exec=snipcut
+Icon=applications-multimedia
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;GTK;
+StartupNotify=true

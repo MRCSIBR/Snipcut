@@ -1,0 +1,6 @@
+builddir/
+build-flatpak/
+.flatpak-builder/
+*.o
+*.swp
+__pycache__/
