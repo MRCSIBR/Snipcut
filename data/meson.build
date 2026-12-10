@@ -29,3 +29,18 @@ configure_file(
   install: true,
   install_dir: get_option('datadir') / 'applications',
 )
+
+install_data(
+  'icons/hicolor/128x128/apps/io.github.MRCSIBR.Snipcut.png',
+  install_dir: get_option('datadir') / 'icons' / 'hicolor' / '128x128' / 'apps',
+)
+
+install_data(
+  'icons/hicolor/256x256/apps/io.github.MRCSIBR.Snipcut.png',
+  install_dir: get_option('datadir') / 'icons' / 'hicolor' / '256x256' / 'apps',
+)
+
+install_data(
+  'icons/hicolor/512x512/apps/io.github.MRCSIBR.Snipcut.png',
+  install_dir: get_option('datadir') / 'icons' / 'hicolor' / '512x512' / 'apps',
+)

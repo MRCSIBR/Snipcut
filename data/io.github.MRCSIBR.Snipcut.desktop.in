@@ -2,7 +2,7 @@
 Name=Snipcut
 Comment=Recorte instantáneo de video con GStreamer y FFmpeg
 Exec=snipcut
-Icon=applications-multimedia
+Icon=@APP_ID@
 Terminal=false
 Type=Application
 Categories=AudioVideo;Video;GTK;
