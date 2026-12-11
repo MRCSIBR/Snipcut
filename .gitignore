@@ -4,3 +4,4 @@ build-flatpak/
 *.o
 *.swp
 __pycache__/
+repo/

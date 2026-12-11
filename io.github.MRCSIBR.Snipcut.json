@@ -1,13 +1,13 @@
 {
-  "app-id": "io.github.MRCSIBR.Snipcut",
+  "id": "io.github.MRCSIBR.Snipcut",
   "runtime": "org.gnome.Platform",
-  "runtime-version": "46",
+  "runtime-version": "48",
   "sdk": "org.gnome.Sdk",
   "command": "snipcut",
   "add-extensions": {
     "org.freedesktop.Platform.ffmpeg-full": {
       "directory": "lib/ffmpeg",
-      "version": "23.08",
+      "version": "24.08",
       "add-ld-path": ".",
       "no-autodownload": false,
       "autodelete": false
@@ -24,16 +24,47 @@
   ],
   "modules": [
     {
-      "name": "blueprint-compiler",
-      "buildsystem": "meson",
+      "name": "x264",
+      "config-opts": [
+        "--enable-shared",
+        "--disable-cli"
+      ],
       "cleanup": [
-        "*"
+        "/include",
+        "/lib/pkgconfig",
+        "*.a"
       ],
       "sources": [
         {
           "type": "git",
-          "url": "https://gitlab.gnome.org/jwestman/blueprint-compiler.git",
-          "tag": "v0.12.0"
+          "url": "https://code.videolan.org/videolan/x264.git",
+          "commit": "b35605ace3ddf7c1a5d67a2eb553f034aef41d55"
+        }
+      ]
+    },
+    {
+      "name": "ffmpeg",
+      "config-opts": [
+        "--enable-gpl",
+        "--enable-libx264",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-debug",
+        "--disable-doc",
+        "--disable-ffplay",
+        "--enable-ffmpeg",
+        "--enable-ffprobe"
+      ],
+      "cleanup": [
+        "/include",
+        "/lib/pkgconfig",
+        "/share/ffmpeg/examples"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
+          "sha256": "733984395e0dbbe5c046abda2dc49a5544e7e0e1e2366bba849222ae9e3a03b1"
         }
       ]
     },
@@ -42,8 +73,10 @@
       "buildsystem": "meson",
       "sources": [
         {
-          "type": "dir",
-          "path": "."
+          "type": "git",
+          "url": "https://github.com/MRCSIBR/Snipcut.git",
+          "tag": "v0.2.0",
+          "commit": "9d7845bef13840f238ca643a768b3028a11b96be"
         }
       ]
     }

@@ -44,3 +44,8 @@ install_data(
   'icons/hicolor/512x512/apps/io.github.MRCSIBR.Snipcut.png',
   install_dir: get_option('datadir') / 'icons' / 'hicolor' / '512x512' / 'apps',
 )
+
+install_data(
+  'io.github.MRCSIBR.Snipcut.metainfo.xml',
+  install_dir: get_option('datadir') / 'metainfo',
+)

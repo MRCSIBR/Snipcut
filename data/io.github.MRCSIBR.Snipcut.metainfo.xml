@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.MRCSIBR.Snipcut</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Snipcut</name>
+  <summary>Trim and join video segments effortlessly</summary>
+
+  <description>
+    <p>
+      Snipcut is a fast, native GTK4 and Libadwaita video trimmer powered by GStreamer and FFmpeg.
+      Mark multiple segments on a visual thumbnail timeline, loop any segment with millisecond precision,
+      and export instantly without re-encoding or with frame-accurate precision.
+    </p>
+    <ul>
+      <li>Multi-segment trimming and seamless concatenation</li>
+      <li>Interactive thumbnail timeline with zoom and live scrubbing</li>
+      <li>Lossless stream copy and frame-accurate x264 export modes</li>
+      <li>Millisecond-accurate segment looping and keyboard shortcuts</li>
+    </ul>
+  </description>
+
+  <developer id="io.github.MRCSIBR">
+    <name>MRCSIBR</name>
+  </developer>
+
+  <launchable type="desktop-id">io.github.MRCSIBR.Snipcut.desktop</launchable>
+
+  <url type="homepage">https://github.com/MRCSIBR/Snipcut</url>
+  <url type="bugtracker">https://github.com/MRCSIBR/Snipcut/issues</url>
+  <url type="vcs-browser">https://github.com/MRCSIBR/Snipcut</url>
+  <url type="donation">https://ko-fi.com/marcos_dev</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#99c1f1</color>
+    <color type="primary" scheme_preference="dark">#1c4e80</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/MRCSIBR/Snipcut/main/docs/AppRecorte.png</image>
+      <caption>Main window showing multi-segment selection and thumbnail timeline</caption>
+    </screenshot>
+  </screenshots>
+
+  <recommends>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </recommends>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="0.2.0" date="2026-12-11">
+      <description>
+        <p>Initial release with multi-segment editing, thumbnail timeline, millisecond loop preview, and lossless or frame-accurate FFmpeg export.</p>
+      </description>
+    </release>
+  </releases>
+</component>

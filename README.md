@@ -70,6 +70,12 @@ Para desinstalar:
 ninja -C builddir uninstall
 ```
 
+## Apoyar el proyecto
+
+Si Snipcut te ahorra tiempo y quieres apoyar su desarrollo:
+
+[![Apoyar en Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/marcos_dev)
+
 ## Licencia
 
 Distribuido bajo licencia **GPL-3.0-or-later**. Consulta el archivo [LICENSE](LICENSE).
