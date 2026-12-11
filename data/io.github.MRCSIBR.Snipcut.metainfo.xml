@@ -51,6 +51,11 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.2.2" date="2026-12-11">
+      <description>
+        <p>Added drag-and-drop video loading, welcome status view, non-blocking export toast with open-folder action, primary menu with keyboard shortcuts and About dialog.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-11">
       <description>
         <p>Initial release with multi-segment editing, thumbnail timeline, millisecond loop preview, and lossless or frame-accurate FFmpeg export.</p>

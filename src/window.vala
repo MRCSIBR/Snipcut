@@ -13,6 +13,15 @@ namespace Snipcut {
         private unowned Gtk.Button export_btn;
 
         [GtkChild]
+        private unowned Gtk.MenuButton menu_btn;
+
+        [GtkChild]
+        private unowned Adw.ToastOverlay toast_overlay;
+
+        [GtkChild]
+        private unowned Gtk.Stack video_stack;
+
+        [GtkChild]
         private unowned Gtk.Picture video_picture;
 
         [GtkChild]
@@ -118,6 +127,8 @@ namespace Snipcut {
             Object (application: app);
 
             install_custom_css ();
+            setup_window_actions ();
+            setup_drop_target ();
 
             timeline.seek_requested.connect (on_timeline_seek_requested);
             timeline.segment_selected.connect (on_timeline_segment_selected);
@@ -143,6 +154,7 @@ namespace Snipcut {
                 return false;
             });
 
+            video_stack.visible_child_name = "empty";
             update_all_ui ();
         }
 
@@ -157,6 +169,107 @@ namespace Snipcut {
                     Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
                 );
             }
+        }
+
+        private void setup_window_actions () {
+            var about_action = new GLib.SimpleAction ("about", null);
+            about_action.activate.connect (() => {
+                show_about_dialog ();
+            });
+            this.add_action (about_action);
+
+            var shortcuts_action = new GLib.SimpleAction ("shortcuts", null);
+            shortcuts_action.activate.connect (() => {
+                show_shortcuts_dialog ();
+            });
+            this.add_action (shortcuts_action);
+        }
+
+        private void setup_drop_target () {
+            var drop_target = new Gtk.DropTarget (typeof (GLib.File), Gdk.DragAction.COPY);
+            drop_target.enter.connect ((x, y) => {
+                if (!is_exporting) {
+                    video_stack.add_css_class ("drop-hover");
+                }
+                return Gdk.DragAction.COPY;
+            });
+            drop_target.leave.connect (() => {
+                video_stack.remove_css_class ("drop-hover");
+            });
+            drop_target.drop.connect ((val, x, y) => {
+                video_stack.remove_css_class ("drop-hover");
+                if (is_exporting) {
+                    return false;
+                }
+                var file = val.get_object () as GLib.File;
+                if (file == null) {
+                    return false;
+                }
+                load_media_file (file);
+                return true;
+            });
+            ((Gtk.Widget) this).add_controller (drop_target);
+        }
+
+        private void show_about_dialog () {
+            var about = new Adw.AboutDialog ();
+            about.application_name = "Snipcut";
+            about.application_icon = "io.github.MRCSIBR.Snipcut";
+            about.developer_name = "MRCSIBR";
+            about.version = "0.2.2";
+            about.comments = "Recortador de video nativo para Linux con edición multi-segmento, GStreamer y FFmpeg.";
+            about.website = "https://github.com/MRCSIBR/Snipcut";
+            about.issue_url = "https://github.com/MRCSIBR/Snipcut/issues";
+            about.license_type = Gtk.License.GPL_3_0;
+            about.add_link ("Apoyar en Ko-fi", "https://ko-fi.com/marcos_dev");
+            about.present (this);
+        }
+
+        private void add_shortcut_row (Adw.PreferencesGroup group, string title, string keys) {
+            var row = new Adw.ActionRow ();
+            row.title = title;
+            var key_lbl = new Gtk.Label (keys);
+            key_lbl.valign = Gtk.Align.CENTER;
+            key_lbl.add_css_class ("keycap");
+            key_lbl.add_css_class ("numeric");
+            row.add_suffix (key_lbl);
+            group.add (row);
+        }
+
+        private void show_shortcuts_dialog () {
+            var dialog = new Adw.Dialog ();
+            dialog.title = "Atajos de teclado";
+            dialog.content_width = 440;
+            dialog.content_height = 500;
+
+            var toolbar = new Adw.ToolbarView ();
+            toolbar.add_top_bar (new Adw.HeaderBar ());
+
+            var page = new Adw.PreferencesPage ();
+
+            var playback_group = new Adw.PreferencesGroup ();
+            playback_group.title = "Reproducción";
+            add_shortcut_row (playback_group, "Reproducir / Pausar", "Espacio");
+            add_shortcut_row (playback_group, "Bucle del segmento activo", "L");
+            add_shortcut_row (playback_group, "Silenciar / Activar sonido", "M");
+            add_shortcut_row (playback_group, "Pantalla completa", "F");
+            add_shortcut_row (playback_group, "Saltar ±1 segundo", "← / →");
+            add_shortcut_row (playback_group, "Ajuste fino ±100 ms / ±10 ms / ±1 ms", "Shift / Alt / Ctrl+Shift + ←/→");
+            page.add (playback_group);
+
+            var edit_group = new Adw.PreferencesGroup ();
+            edit_group.title = "Edición y archivos";
+            add_shortcut_row (edit_group, "Marcar inicio del segmento", "I");
+            add_shortcut_row (edit_group, "Marcar fin del segmento", "O");
+            add_shortcut_row (edit_group, "Dividir segmento aquí", "S");
+            add_shortcut_row (edit_group, "Abrir video", "Ctrl + O");
+            add_shortcut_row (edit_group, "Exportar", "Ctrl + E");
+            add_shortcut_row (edit_group, "Ver atajos", "F1");
+            page.add (edit_group);
+
+            toolbar.content = page;
+            dialog.child = toolbar;
+            dialog.present (this);
         }
 
         private void cancel_inspection () {
@@ -213,6 +326,7 @@ namespace Snipcut {
 
         private void release_media_file () {
             stop_playback_timer ();
+            user_wants_playing = false;
             if (media_file != null) {
                 if (duration_handler_id != 0) {
                     SignalHandler.disconnect (media_file, duration_handler_id);
@@ -263,6 +377,7 @@ namespace Snipcut {
 
             string? basename = file.get_basename ();
             window_title.subtitle = basename != null ? basename : "Video";
+            video_stack.visible_child_name = "video";
             preview_badge.visible = true;
             metadata_label.label = "Analizando metadatos…";
 
@@ -350,8 +465,7 @@ namespace Snipcut {
                     media_file.set_playing (true);
                 }
             } else if (stop_at_seg_end && pos_sec >= (seg.end_sec - 0.015)) {
-                user_wants_playing = false;
-            stop_at_seg_end = false;
+                stop_at_seg_end = false;
                 pause_playback ();
                 seek_to_sec (seg.end_sec);
             }
@@ -460,8 +574,7 @@ namespace Snipcut {
                         last_loop_seek_us = GLib.get_monotonic_time ();
                         seek_to_sec (seg.start_sec);
                     }
-                    user_wants_playing = false;
-            stop_at_seg_end = false;
+                    stop_at_seg_end = false;
                 } else {
                     if (pos >= (seg.end_sec - 0.020) && pos <= (seg.end_sec + 0.150)) {
                         last_loop_seek_us = GLib.get_monotonic_time ();
@@ -621,13 +734,14 @@ namespace Snipcut {
 
             bool has_video = (current_file != null && !is_exporting);
             bool has_segments = (has_video && segments.length > 0 && total_out > 0.0);
-            bool playing = (media_file != null && media_file.playing);
 
-            sync_playback_buttons (playing);
+            sync_playback_buttons (user_wants_playing);
             prev_seg_btn.sensitive = has_segments;
             next_seg_btn.sensitive = has_segments;
             loop_btn.sensitive = has_video;
             mute_btn.sensitive = has_video;
+            fullscreen_btn.sensitive = !is_exporting;
+            menu_btn.sensitive = !is_exporting;
             add_segment_btn.sensitive = has_video;
             split_btn.sensitive = has_video;
             zoom_out_btn.sensitive = has_video;
@@ -649,6 +763,26 @@ namespace Snipcut {
             alert.add_response ("ok", "Aceptar");
             alert.default_response = "ok";
             alert.present (this);
+        }
+
+        private void show_export_toast (GLib.File dest_file, int seg_count) {
+            string msg = (seg_count == 1)
+                ? "Clip exportado correctamente"
+                : "Se unieron y exportaron %d segmentos".printf (seg_count);
+            var toast = new Adw.Toast (msg);
+            toast.timeout = 7;
+            toast.button_label = "Abrir carpeta";
+            toast.button_clicked.connect (() => {
+                var launcher = new Gtk.FileLauncher (dest_file);
+                launcher.open_containing_folder.begin (this, null, (obj, res) => {
+                    try {
+                        launcher.open_containing_folder.end (res);
+                    } catch (Error e) {
+                        // Ignorar cancelación del portal
+                    }
+                });
+            });
+            toast_overlay.add_toast (toast);
         }
 
         private void on_timeline_seek_requested (double seconds) {
@@ -718,6 +852,11 @@ namespace Snipcut {
         private bool on_key_pressed (uint keyval, uint keycode, Gdk.ModifierType state) {
             if (is_exporting || start_entry.has_focus || end_entry.has_focus) {
                 return false;
+            }
+
+            if (keyval == Gdk.Key.F1) {
+                show_shortcuts_dialog ();
+                return true;
             }
 
             bool ctrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0;
@@ -871,7 +1010,7 @@ namespace Snipcut {
         private void on_loop_toggled () {
             loop_segment = loop_btn.active;
             var seg = get_active_segment ();
-            if (loop_segment && media_file != null && media_file.playing && seg != null) {
+            if (loop_segment && media_file != null && user_wants_playing && seg != null) {
                 double pos = get_current_position_sec ();
                 if (pos < seg.start_sec || pos >= (seg.end_sec - 0.015)) {
                     last_loop_seek_us = GLib.get_monotonic_time ();
@@ -967,7 +1106,7 @@ namespace Snipcut {
                 update_all_ui ();
                 seek_to_sec (second.start_sec);
             } else {
-                show_alert ("Sin espacio disponible", "Acorta un segmento existente para añadir otro tramo.");
+                toast_overlay.add_toast (new Adw.Toast ("Acorta un segmento existente para añadir otro tramo"));
             }
         }
 
@@ -1072,7 +1211,7 @@ namespace Snipcut {
             if (current_file == null || segments.length == 0) {
                 return;
             }
-            if (media_file != null && media_file.playing) {
+            if (media_file != null && (user_wants_playing || media_file.playing)) {
                 pause_playback ();
             }
             choose_mode_and_export_async.begin ();
@@ -1119,12 +1258,17 @@ namespace Snipcut {
                 timeline.sensitive = false;
                 update_all_ui ();
 
-                yield Trimmer.export_segments (input_path, output_path, segments, use_lossless);
+                var working_toast = new Adw.Toast ("Exportando video…");
+                working_toast.timeout = 0;
+                toast_overlay.add_toast (working_toast);
 
-                show_alert (
-                    "Exportación completada",
-                    "Se exportaron %d segmento(s) en:\n%s".printf (segments.length, output_path)
-                );
+                try {
+                    yield Trimmer.export_segments (input_path, output_path, segments, use_lossless);
+                } finally {
+                    working_toast.dismiss ();
+                }
+
+                show_export_toast (dest_file, segments.length);
             } catch (Error e) {
                 if (!(e is Gtk.DialogError.DISMISSED)) {
                     show_alert ("Error de exportación", e.message);
