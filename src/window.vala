@@ -115,6 +115,7 @@ namespace Snipcut {
         private bool rebuilding_list = false;
         private bool loop_segment = true;
         private bool stop_at_seg_end = false;
+        private bool loop_seek_pending = false;
         private bool user_wants_playing = false;
         private bool is_exporting = false;
         private int64 last_loop_seek_us = 0;
@@ -370,6 +371,7 @@ namespace Snipcut {
             thumbnails_started = false;
             user_wants_playing = false;
             stop_at_seg_end = false;
+            loop_seek_pending = false;
             last_loop_seek_us = 0;
 
             zoom_adj.value = 1.0;
@@ -445,7 +447,7 @@ namespace Snipcut {
         }
 
         private void enforce_segment_bounds (double pos_sec) {
-            if (media_file == null || !user_wants_playing || !media_file.playing || timeline.is_dragging) {
+            if (media_file == null || !user_wants_playing || timeline.is_dragging) {
                 return;
             }
             var seg = get_active_segment ();
@@ -454,20 +456,30 @@ namespace Snipcut {
             }
 
             int64 now_us = GLib.get_monotonic_time ();
-            if ((now_us - last_loop_seek_us) < 200000) {
+            double rearm_threshold = seg.end_sec - double.min (0.180, seg.duration_sec * 0.40);
+
+            if (loop_seek_pending) {
+                if (pos_sec < rearm_threshold || (now_us - last_loop_seek_us) > 1500000) {
+                    loop_seek_pending = false;
+                } else {
+                    return;
+                }
+            }
+
+            if (media_file.seeking || !media_file.playing) {
                 return;
             }
 
-            if (loop_segment) {
-                if (pos_sec >= (seg.end_sec - 0.015) || pos_sec < (seg.start_sec - 0.120)) {
+            if (pos_sec >= (seg.end_sec - 0.025)) {
+                if (loop_segment) {
+                    loop_seek_pending = true;
                     last_loop_seek_us = now_us;
                     seek_to_sec (seg.start_sec);
-                    media_file.set_playing (true);
+                } else if (stop_at_seg_end) {
+                    stop_at_seg_end = false;
+                    pause_playback ();
+                    seek_to_sec (seg.end_sec);
                 }
-            } else if (stop_at_seg_end && pos_sec >= (seg.end_sec - 0.015)) {
-                stop_at_seg_end = false;
-                pause_playback ();
-                seek_to_sec (seg.end_sec);
             }
         }
 
@@ -481,7 +493,8 @@ namespace Snipcut {
                 return GLib.Source.REMOVE;
             }
 
-            if (!media_file.playing && !media_file.seeking) {
+            int64 now_us = GLib.get_monotonic_time ();
+            if (!media_file.playing && !media_file.seeking && (now_us - last_loop_seek_us) > 250000) {
                 if (media_file.ended && !loop_segment) {
                     pause_playback ();
                     return GLib.Source.REMOVE;
@@ -491,8 +504,10 @@ namespace Snipcut {
 
             if (!timeline.is_dragging) {
                 double pos_sec = (double) media_file.timestamp / 1000000.0;
-                timeline.position_sec = pos_sec;
-                current_time_label.label = Segment.format_ms (pos_sec);
+                if (!loop_seek_pending) {
+                    timeline.position_sec = pos_sec;
+                    current_time_label.label = Segment.format_ms (pos_sec);
+                }
                 enforce_segment_bounds (pos_sec);
             }
             return GLib.Source.CONTINUE;
@@ -503,8 +518,10 @@ namespace Snipcut {
                 return;
             }
             double pos_sec = (double) media_file.timestamp / 1000000.0;
-            timeline.position_sec = pos_sec;
-            current_time_label.label = Segment.format_ms (pos_sec);
+            if (!loop_seek_pending) {
+                timeline.position_sec = pos_sec;
+                current_time_label.label = Segment.format_ms (pos_sec);
+            }
             enforce_segment_bounds (pos_sec);
         }
 
@@ -514,6 +531,7 @@ namespace Snipcut {
             }
             var seg = get_active_segment ();
             if (user_wants_playing && loop_segment && seg != null && seg.duration_sec > 0.0) {
+                loop_seek_pending = true;
                 last_loop_seek_us = GLib.get_monotonic_time ();
                 seek_to_sec (seg.start_sec);
                 media_file.set_playing (true);
@@ -570,7 +588,8 @@ namespace Snipcut {
             var seg = get_active_segment ();
             if (seg != null && seg.duration_sec > 0.0) {
                 if (loop_segment) {
-                    if (pos < seg.start_sec || pos >= (seg.end_sec - 0.020)) {
+                    if (pos < seg.start_sec || pos >= (seg.end_sec - 0.025)) {
+                        loop_seek_pending = true;
                         last_loop_seek_us = GLib.get_monotonic_time ();
                         seek_to_sec (seg.start_sec);
                     }
@@ -593,6 +612,7 @@ namespace Snipcut {
 
         private void pause_playback () {
             user_wants_playing = false;
+            loop_seek_pending = false;
             stop_playback_timer ();
             if (media_file != null) {
                 media_file.set_playing (false);
