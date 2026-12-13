@@ -63,8 +63,8 @@
         {
           "type": "git",
           "url": "https://github.com/MRCSIBR/Snipcut.git",
-          "tag": "v0.2.0",
-          "commit": "eba88f40de51af2ce7f7534268b68910f1c60569"
+          "tag": "v0.2.2",
+          "commit": "39202de8384f7dd302d678b176e9d72e1e7f17f0"
         }
       ]
     }

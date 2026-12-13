@@ -1,0 +1,246 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snipcut 0.2.3\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Open video (Ctrl+O)"
+msgstr "Abrir video (Ctrl+O)"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Open or drag a video"
+msgstr "Abre o arrastra un video"
+
+msgid "Main menu"
+msgstr "Menú principal"
+
+msgid "Keyboard Shortcuts"
+msgstr "Atajos de teclado"
+
+msgid "About Snipcut"
+msgstr "Acerca de Snipcut"
+
+msgid "Export selected segments (Ctrl+E)"
+msgstr "Exportar segmentos seleccionados (Ctrl+E)"
+
+msgid "Export"
+msgstr "Exportar"
+
+msgid "MP4, MKV, WebM or MOV · Lossless or frame-accurate trimming"
+msgstr "MP4, MKV, WebM o MOV · Recorte sin pérdida o exacto al fotograma"
+
+msgid "Open video"
+msgstr "Abrir video"
+
+msgid "PREVIEW"
+msgstr "VISTA PREVIA"
+
+msgid "Go to segment start / previous"
+msgstr "Ir al inicio del segmento / anterior"
+
+msgid "Play / Pause (Space)"
+msgstr "Reproducir / Pausar (Espacio)"
+
+msgid "Go to segment end / next"
+msgstr "Ir al fin del segmento / siguiente"
+
+msgid "Loop active segment (L)"
+msgstr "Reproducir segmento activo en bucle (L)"
+
+msgid "Mute / Unmute (M)"
+msgstr "Silenciar / Activar sonido (M)"
+
+msgid "Fullscreen (F)"
+msgstr "Pantalla completa (F)"
+
+msgid "Segments"
+msgstr "Segmentos"
+
+msgid "Only segments in this list will be exported."
+msgstr "Solo se exportan los tramos de esta lista."
+
+msgid "Add a new export segment"
+msgstr "Añadir un nuevo tramo de exportación"
+
+msgid "Add segment"
+msgstr "Añadir segmento"
+
+msgid "Adjust segment"
+msgstr "Ajustar segmento"
+
+msgid "Start"
+msgstr "Inicio"
+
+msgid "End"
+msgstr "Fin"
+
+msgid "Timeline"
+msgstr "Línea de tiempo"
+
+msgid "Split segment at current position (S)"
+msgstr "Dividir el segmento en la posición actual (S)"
+
+msgid "Split here"
+msgstr "Dividir aquí"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Zoom out timeline"
+msgstr "Alejar línea de tiempo"
+
+msgid "Zoom in timeline"
+msgstr "Acercar línea de tiempo"
+
+msgid "Drag handles to adjust trim · I/O mark start/end · S splits."
+msgstr "Arrastra los tiradores para ajustar el corte · I/O marcan inicio/fin · S divide."
+
+msgid "Keep"
+msgstr "Conservar"
+
+msgid "Omit"
+msgstr "Omitir"
+
+msgid "No video loaded"
+msgstr "Sin video cargado"
+
+msgid "Output duration"
+msgstr "Duración de salida"
+
+msgid "Native Linux video trimmer with multi-segment editing, GStreamer and FFmpeg."
+msgstr "Recortador de video nativo para Linux con edición multi-segmento, GStreamer y FFmpeg."
+
+msgid "Support on Ko-fi"
+msgstr "Apoyar en Ko-fi"
+
+msgid "Playback"
+msgstr "Reproducción"
+
+msgid "Play / Pause"
+msgstr "Reproducir / Pausar"
+
+msgid "Space"
+msgstr "Espacio"
+
+msgid "Loop active segment"
+msgstr "Bucle del segmento activo"
+
+msgid "Mute / Unmute"
+msgstr "Silenciar / Activar sonido"
+
+msgid "Fullscreen"
+msgstr "Pantalla completa"
+
+msgid "Jump ±1 second"
+msgstr "Saltar ±1 segundo"
+
+msgid "Fine nudge ±100 ms / ±10 ms / ±1 ms"
+msgstr "Ajuste fino ±100 ms / ±10 ms / ±1 ms"
+
+msgid "Editing & Files"
+msgstr "Edición y archivos"
+
+msgid "Mark segment start"
+msgstr "Marcar inicio del segmento"
+
+msgid "Mark segment end"
+msgstr "Marcar fin del segmento"
+
+msgid "Split segment here"
+msgstr "Dividir segmento aquí"
+
+msgid "View shortcuts"
+msgstr "Ver atajos"
+
+msgid "Pause (Space)"
+msgstr "Pausar (Espacio)"
+
+msgid "Play (Space)"
+msgstr "Reproducir (Espacio)"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Probing metadata…"
+msgstr "Analizando metadatos…"
+
+msgid "Remove segment"
+msgstr "Eliminar segmento"
+
+msgid "OK"
+msgstr "Aceptar"
+
+msgid "Clip exported successfully"
+msgstr "Clip exportado correctamente"
+
+#, c-format
+msgid "Joined and exported %d segments"
+msgstr "Se unieron y exportaron %d segmentos"
+
+msgid "Open folder"
+msgstr "Abrir carpeta"
+
+msgid "Video files"
+msgstr "Archivos de video"
+
+msgid "Failed to open"
+msgstr "Error al abrir"
+
+msgid "Shorten an existing segment to add another"
+msgstr "Acorta un segmento existente para añadir otro tramo"
+
+msgid "Fast copy keeps the stream lossless on keyframes; frame-accurate mode re-encodes cleanly."
+msgstr "El modo rápido copia el flujo sin pérdida en keyframes; el modo exacto recodifica al fotograma."
+
+#, c-format
+msgid "All %d segments in the list will be joined into one file. Frame-accurate mode ensures clean cuts."
+msgstr "Se unirán los %d segmentos de la lista en un único archivo. El modo exacto garantiza cortes limpios entre tramos."
+
+msgid "Export video"
+msgstr "Exportar video"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Fast (lossless)"
+msgstr "Rápido (sin pérdida)"
+
+msgid "Frame-accurate"
+msgstr "Exacto al fotograma"
+
+msgid "Save trimmed video"
+msgstr "Guardar video recortado"
+
+msgid "trimmed_clip.mp4"
+msgstr "recorte_final.mp4"
+
+msgid "Non-local path"
+msgstr "Ruta no local"
+
+msgid "Only local files accessible to FFmpeg are supported."
+msgstr "Solo se admiten archivos locales accesibles por FFmpeg."
+
+msgid "Exporting video…"
+msgstr "Exportando video…"
+
+msgid "Export error"
+msgstr "Error de exportación"
+
+#, c-format
+msgid "Invalid time range: start %.3f s, end %.3f s."
+msgstr "Intervalo temporal inválido: inicio %.3f s, fin %.3f s."
+
+msgid "Unknown FFmpeg error"
+msgstr "Error desconocido en FFmpeg"
+
+#, c-format
+msgid "FFmpeg error: %s"
+msgstr "Error en FFmpeg: %s"
+
+msgid "No segments to export."
+msgstr "No hay segmentos para exportar."
+

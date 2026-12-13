@@ -1,0 +1,4 @@
+data/ui/window.blp
+src/window.vala
+src/trimmer.vala
+src/media_info.vala

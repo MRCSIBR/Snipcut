@@ -8,7 +8,7 @@ namespace Snipcut {
         private static void validate_range (double start_sec, double end_sec) throws TrimmerError {
             if (start_sec < 0.0 || end_sec <= start_sec) {
                 throw new TrimmerError.INVALID_RANGE (
-                    "Intervalo temporal inválido: inicio %.3f s, fin %.3f s.".printf (start_sec, end_sec)
+                    _("Invalid time range: start %.3f s, end %.3f s.").printf (start_sec, end_sec)
                 );
             }
         }
@@ -24,8 +24,8 @@ namespace Snipcut {
             yield proc.communicate_utf8_async (null, cancellable, out stdout_buf, out stderr_buf);
 
             if (!proc.get_successful ()) {
-                string err_msg = stderr_buf != null ? stderr_buf : "Error desconocido en FFmpeg";
-                throw new TrimmerError.FAILED ("Error en FFmpeg: %s".printf (err_msg));
+                string err_msg = stderr_buf != null ? stderr_buf : _("Unknown FFmpeg error");
+                throw new TrimmerError.FAILED (_("FFmpeg error: %s").printf (err_msg));
             }
         }
 
@@ -109,7 +109,7 @@ namespace Snipcut {
             Cancellable? cancellable = null
         ) throws Error {
             if (segments.length == 0) {
-                throw new TrimmerError.INVALID_RANGE ("No hay segmentos para exportar.");
+                throw new TrimmerError.INVALID_RANGE (_("No segments to export."));
             }
 
             if (segments.length == 1) {

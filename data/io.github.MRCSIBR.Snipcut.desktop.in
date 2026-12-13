@@ -1,6 +1,7 @@
 [Desktop Entry]
 Name=Snipcut
-Comment=Recorte instantáneo de video con GStreamer y FFmpeg
+Comment=Trim and join video segments effortlessly
+Comment[es]=Recorta y une segmentos de video sin esfuerzo
 Exec=snipcut
 Icon=@APP_ID@
 Terminal=false

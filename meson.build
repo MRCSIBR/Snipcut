@@ -1,5 +1,5 @@
 project('snipcut', ['vala', 'c'],
-  version: '0.2.2',
+  version: '0.2.3',
   meson_version: '>= 0.62.0',
   default_options: [
     'warning_level=2',
@@ -8,8 +8,14 @@ project('snipcut', ['vala', 'c'],
 )
 
 gnome = import('gnome')
+i18n = import('i18n')
 
 app_id = 'io.github.MRCSIBR.Snipcut'
+
+add_project_arguments(
+  '-DGETTEXT_PACKAGE="' + meson.project_name() + '"',
+  language: 'c',
+)
 
 gtk_dep = dependency('gtk4', version: '>= 4.10')
 adw_dep = dependency('libadwaita-1', version: '>= 1.5')
@@ -20,6 +26,7 @@ blueprint_compiler = find_program('blueprint-compiler', required: true)
 
 subdir('data')
 subdir('src')
+subdir('po')
 
 gnome.post_install(
   gtk_update_icon_cache: true,

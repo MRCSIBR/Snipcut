@@ -215,14 +215,14 @@ namespace Snipcut {
         private void show_about_dialog () {
             var about = new Adw.AboutDialog ();
             about.application_name = "Snipcut";
-            about.application_icon = "io.github.MRCSIBR.Snipcut";
+            about.application_icon = Config.APP_ID;
             about.developer_name = "MRCSIBR";
-            about.version = "0.2.2";
-            about.comments = "Recortador de video nativo para Linux con edición multi-segmento, GStreamer y FFmpeg.";
+            about.version = Config.VERSION;
+            about.comments = _("Native Linux video trimmer with multi-segment editing, GStreamer and FFmpeg.");
             about.website = "https://github.com/MRCSIBR/Snipcut";
             about.issue_url = "https://github.com/MRCSIBR/Snipcut/issues";
             about.license_type = Gtk.License.GPL_3_0;
-            about.add_link ("Apoyar en Ko-fi", "https://ko-fi.com/marcos_dev");
+            about.add_link (_("Support on Ko-fi"), "https://ko-fi.com/marcos_dev");
             about.present (this);
         }
 
@@ -239,7 +239,7 @@ namespace Snipcut {
 
         private void show_shortcuts_dialog () {
             var dialog = new Adw.Dialog ();
-            dialog.title = "Atajos de teclado";
+            dialog.title = _("Keyboard Shortcuts");
             dialog.content_width = 440;
             dialog.content_height = 500;
 
@@ -249,23 +249,23 @@ namespace Snipcut {
             var page = new Adw.PreferencesPage ();
 
             var playback_group = new Adw.PreferencesGroup ();
-            playback_group.title = "Reproducción";
-            add_shortcut_row (playback_group, "Reproducir / Pausar", "Espacio");
-            add_shortcut_row (playback_group, "Bucle del segmento activo", "L");
-            add_shortcut_row (playback_group, "Silenciar / Activar sonido", "M");
-            add_shortcut_row (playback_group, "Pantalla completa", "F");
-            add_shortcut_row (playback_group, "Saltar ±1 segundo", "← / →");
-            add_shortcut_row (playback_group, "Ajuste fino ±100 ms / ±10 ms / ±1 ms", "Shift / Alt / Ctrl+Shift + ←/→");
+            playback_group.title = _("Playback");
+            add_shortcut_row (playback_group, _("Play / Pause"), _("Space"));
+            add_shortcut_row (playback_group, _("Loop active segment"), "L");
+            add_shortcut_row (playback_group, _("Mute / Unmute"), "M");
+            add_shortcut_row (playback_group, _("Fullscreen"), "F");
+            add_shortcut_row (playback_group, _("Jump ±1 second"), "← / →");
+            add_shortcut_row (playback_group, _("Fine nudge ±100 ms / ±10 ms / ±1 ms"), "Shift / Alt / Ctrl+Shift + ←/→");
             page.add (playback_group);
 
             var edit_group = new Adw.PreferencesGroup ();
-            edit_group.title = "Edición y archivos";
-            add_shortcut_row (edit_group, "Marcar inicio del segmento", "I");
-            add_shortcut_row (edit_group, "Marcar fin del segmento", "O");
-            add_shortcut_row (edit_group, "Dividir segmento aquí", "S");
-            add_shortcut_row (edit_group, "Abrir video", "Ctrl + O");
-            add_shortcut_row (edit_group, "Exportar", "Ctrl + E");
-            add_shortcut_row (edit_group, "Ver atajos", "F1");
+            edit_group.title = _("Editing & Files");
+            add_shortcut_row (edit_group, _("Mark segment start"), "I");
+            add_shortcut_row (edit_group, _("Mark segment end"), "O");
+            add_shortcut_row (edit_group, _("Split segment here"), "S");
+            add_shortcut_row (edit_group, _("Open video"), "Ctrl + O");
+            add_shortcut_row (edit_group, _("Export"), "Ctrl + E");
+            add_shortcut_row (edit_group, _("View shortcuts"), "F1");
             page.add (edit_group);
 
             toolbar.content = page;
@@ -321,13 +321,14 @@ namespace Snipcut {
                 ? "media-playback-pause-symbolic"
                 : "media-playback-start-symbolic";
             play_btn.tooltip_text = playing
-                ? "Pausar (Espacio)"
-                : "Reproducir (Espacio)";
+                ? _("Pause (Space)")
+                : _("Play (Space)");
         }
 
         private void release_media_file () {
             stop_playback_timer ();
             user_wants_playing = false;
+            loop_seek_pending = false;
             if (media_file != null) {
                 if (duration_handler_id != 0) {
                     SignalHandler.disconnect (media_file, duration_handler_id);
@@ -378,10 +379,10 @@ namespace Snipcut {
             timeline.reset ();
 
             string? basename = file.get_basename ();
-            window_title.subtitle = basename != null ? basename : "Video";
+            window_title.subtitle = basename != null ? basename : _("Video");
             video_stack.visible_child_name = "video";
             preview_badge.visible = true;
-            metadata_label.label = "Analizando metadatos…";
+            metadata_label.label = _("Probing metadata…");
 
             media_file = Gtk.MediaFile.for_file (file);
             media_file.loop = false;
@@ -595,7 +596,7 @@ namespace Snipcut {
                     }
                     stop_at_seg_end = false;
                 } else {
-                    if (pos >= (seg.end_sec - 0.020) && pos <= (seg.end_sec + 0.150)) {
+                    if (pos >= (seg.end_sec - 0.025) && pos <= (seg.end_sec + 0.150)) {
                         last_loop_seek_us = GLib.get_monotonic_time ();
                         seek_to_sec (seg.start_sec);
                         stop_at_seg_end = true;
@@ -691,7 +692,7 @@ namespace Snipcut {
 
                 var del_btn = new Gtk.Button.from_icon_name ("user-trash-symbolic");
                 del_btn.valign = Gtk.Align.CENTER;
-                del_btn.tooltip_text = "Eliminar segmento";
+                del_btn.tooltip_text = _("Remove segment");
                 del_btn.add_css_class ("flat");
                 del_btn.add_css_class ("circular");
                 del_btn.clicked.connect (() => {
@@ -780,18 +781,18 @@ namespace Snipcut {
 
         private void show_alert (string heading, string body) {
             var alert = new Adw.AlertDialog (heading, body);
-            alert.add_response ("ok", "Aceptar");
+            alert.add_response ("ok", _("OK"));
             alert.default_response = "ok";
             alert.present (this);
         }
 
         private void show_export_toast (GLib.File dest_file, int seg_count) {
             string msg = (seg_count == 1)
-                ? "Clip exportado correctamente"
-                : "Se unieron y exportaron %d segmentos".printf (seg_count);
+                ? _("Clip exported successfully")
+                : _("Joined and exported %d segments").printf (seg_count);
             var toast = new Adw.Toast (msg);
             toast.timeout = 7;
-            toast.button_label = "Abrir carpeta";
+            toast.button_label = _("Open folder");
             toast.button_clicked.connect (() => {
                 var launcher = new Gtk.FileLauncher (dest_file);
                 launcher.open_containing_folder.begin (this, null, (obj, res) => {
@@ -956,10 +957,10 @@ namespace Snipcut {
 
         private async void open_video_async () {
             var dialog = new Gtk.FileDialog ();
-            dialog.title = "Abrir video";
+            dialog.title = _("Open video");
 
             var filter = new Gtk.FileFilter ();
-            filter.name = "Archivos de video";
+            filter.name = _("Video files");
             filter.add_mime_type ("video/*");
 
             var filters = new GLib.ListStore (typeof (Gtk.FileFilter));
@@ -973,7 +974,7 @@ namespace Snipcut {
                 }
             } catch (Error e) {
                 if (!(e is Gtk.DialogError.DISMISSED)) {
-                    show_alert ("Error al abrir", e.message);
+                    show_alert (_("Failed to open"), e.message);
                 }
             }
         }
@@ -1032,7 +1033,8 @@ namespace Snipcut {
             var seg = get_active_segment ();
             if (loop_segment && media_file != null && user_wants_playing && seg != null) {
                 double pos = get_current_position_sec ();
-                if (pos < seg.start_sec || pos >= (seg.end_sec - 0.015)) {
+                if (pos < seg.start_sec || pos >= (seg.end_sec - 0.025)) {
+                    loop_seek_pending = true;
                     last_loop_seek_us = GLib.get_monotonic_time ();
                     seek_to_sec (seg.start_sec);
                 }
@@ -1126,7 +1128,7 @@ namespace Snipcut {
                 update_all_ui ();
                 seek_to_sec (second.start_sec);
             } else {
-                toast_overlay.add_toast (new Adw.Toast ("Acorta un segmento existente para añadir otro tramo"));
+                toast_overlay.add_toast (new Adw.Toast (_("Shorten an existing segment to add another")));
             }
         }
 
@@ -1239,13 +1241,13 @@ namespace Snipcut {
 
         private async void choose_mode_and_export_async () {
             string body = (segments.length == 1)
-                ? "El modo rápido copia el flujo sin pérdida en keyframes; el modo exacto recodifica al fotograma."
-                : "Se unirán los %d segmentos de la lista en un único archivo. El modo exacto garantiza cortes limpios entre tramos.".printf (segments.length);
+                ? _("Fast copy keeps the stream lossless on keyframes; frame-accurate mode re-encodes cleanly.")
+                : _("All %d segments in the list will be joined into one file. Frame-accurate mode ensures clean cuts.").printf (segments.length);
 
-            var mode_dialog = new Adw.AlertDialog ("Exportar video", body);
-            mode_dialog.add_response ("cancel", "Cancelar");
-            mode_dialog.add_response ("lossless", "Rápido (sin pérdida)");
-            mode_dialog.add_response ("accurate", "Exacto al fotograma");
+            var mode_dialog = new Adw.AlertDialog (_("Export video"), body);
+            mode_dialog.add_response ("cancel", _("Cancel"));
+            mode_dialog.add_response ("lossless", _("Fast (lossless)"));
+            mode_dialog.add_response ("accurate", _("Frame-accurate"));
             mode_dialog.set_response_appearance ("accurate", Adw.ResponseAppearance.SUGGESTED);
             mode_dialog.default_response = (segments.length > 1) ? "accurate" : "lossless";
             mode_dialog.close_response = "cancel";
@@ -1257,8 +1259,8 @@ namespace Snipcut {
 
             bool use_lossless = (choice == "lossless");
             var save_dialog = new Gtk.FileDialog ();
-            save_dialog.title = "Guardar video recortado";
-            save_dialog.initial_name = "recorte_final.mp4";
+            save_dialog.title = _("Save trimmed video");
+            save_dialog.initial_name = _("trimmed_clip.mp4");
 
             try {
                 var dest_file = yield save_dialog.save (this, null);
@@ -1269,7 +1271,7 @@ namespace Snipcut {
                 string? input_path = current_file.get_path ();
                 string? output_path = dest_file.get_path ();
                 if (input_path == null || output_path == null) {
-                    show_alert ("Ruta no local", "Solo se admiten archivos locales accesibles por FFmpeg.");
+                    show_alert (_("Non-local path"), _("Only local files accessible to FFmpeg are supported."));
                     return;
                 }
 
@@ -1278,7 +1280,7 @@ namespace Snipcut {
                 timeline.sensitive = false;
                 update_all_ui ();
 
-                var working_toast = new Adw.Toast ("Exportando video…");
+                var working_toast = new Adw.Toast (_("Exporting video…"));
                 working_toast.timeout = 0;
                 toast_overlay.add_toast (working_toast);
 
@@ -1291,7 +1293,7 @@ namespace Snipcut {
                 show_export_toast (dest_file, segments.length);
             } catch (Error e) {
                 if (!(e is Gtk.DialogError.DISMISSED)) {
-                    show_alert ("Error de exportación", e.message);
+                    show_alert (_("Export error"), e.message);
                 }
             } finally {
                 is_exporting = false;
